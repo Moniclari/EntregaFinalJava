@@ -22,7 +22,7 @@ import monica.clarisa.tienda.service.ProductoService;
 
 @RestController
 @RequestMapping("/productos") // prefijo común para todas las rutas de este controlador
-@CrossOrigin(origins = {"http://127.0.0.1:5501","http://localhost:5501"})
+@CrossOrigin(origins = {"http://127.0.0.1:5500","http://localhost:5500"})
 public class ProductoController {
 
     private final ProductoService productoService;
