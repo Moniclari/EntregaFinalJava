@@ -1,0 +1,227 @@
+### =====================================================================
+### PRUEBAS CON REST CLIENT (extensión de VS Code)
+### Cada petición se separa con ###. Se ejecuta con el enlace "Send Request"
+### que aparece sobre la línea de la petición.
+### La primera línea de la respuesta muestra el código de estado (HTTP/1.1 201, etc.)
+### Se parte de la base tienda con 7 productos (ids 1 a 7) y 3 categorías.
+### =====================================================================
+
+
+### 1. GET lista -> 200 OK
+GET http://localhost:8080/productos
+
+
+### 2. GET por id -> 200 OK
+### La respuesta trae la categoría como objeto: "categoria": { "id": 1, "nombre": "Electrónica" }
+GET http://localhost:8080/productos/1
+
+
+### 3. POST crear producto -> 201 Created
+### La categoría se indica por su id. Enviar esta petición UNA sola vez.
+### La base asigna el id (9 si la base está como quedó en la clase de bases de datos).
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{
+  "nombre": "Zapatillas",
+  "precio": 45000,
+  "stock": 10,
+  "categoria": { "id": 2 }
+}
+
+
+### 4. GET del producto creado -> 200 OK
+### Usar el id que devolvió el POST anterior.
+GET http://localhost:8080/productos/9
+
+
+### 5. PUT actualizar -> 200 OK
+### El id va en la URL y los datos nuevos en el cuerpo. Cambia stock y categoría.
+PUT http://localhost:8080/productos/9
+Content-Type: application/json
+
+{
+  "nombre": "Zapatillas",
+  "precio": 47000,
+  "stock": 8,
+  "categoria": { "id": 3 }
+}
+
+
+### 6. DELETE eliminar -> 204 No Content
+### La respuesta no tiene cuerpo. Después, repetir la petición 4: responde 404.
+DELETE http://localhost:8080/productos/9
+
+
+### =====================================================================
+### ERRORES: lo que resuelve GlobalExceptionHandler
+### =====================================================================
+
+
+### 7. GET producto inexistente -> 404 Not Found
+GET http://localhost:8080/productos/99
+
+
+### 8. PUT producto inexistente -> 404 Not Found
+PUT http://localhost:8080/productos/99
+Content-Type: application/json
+
+{
+  "nombre": "Producto de prueba",
+  "precio": 1000,
+  "stock": 1,
+  "categoria": { "id": 1 }
+}
+
+
+### 9. DELETE producto inexistente -> 404 Not Found
+DELETE http://localhost:8080/productos/99
+
+
+### 10. POST con stock negativo -> 400 Bad Request
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto de prueba",
+  "precio": 1000,
+  "stock": -5,
+  "categoria": { "id": 1 }
+}
+
+
+### 11. POST con precio negativo -> 400 Bad Request
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto de prueba",
+  "precio": -100,
+  "stock": 10,
+  "categoria": { "id": 1 }
+}
+
+
+### 12. POST con nombre vacío -> 400 Bad Request
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "precio": 1000,
+  "stock": 10,
+  "categoria": { "id": 1 }
+}
+
+
+### 13. POST sin categoría -> 400 Bad Request
+### "La categoría es obligatoria."
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto de prueba",
+  "precio": 1000,
+  "stock": 10
+}
+
+
+### 14. POST con una categoría que no existe -> 400 Bad Request
+### "No existe la categoría con id 99"
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{
+  "nombre": "Producto de prueba",
+  "precio": 1000,
+  "stock": 10,
+  "categoria": { "id": 99 }
+}
+
+### 15. GET stock bajo -> 200 OK
+GET http://localhost:8080/productos/stock-bajo
+
+
+### 16. PUT bajar el stock de la lámpara a 3 -> 200 OK
+### Después, repetir la petición 15: ahora devuelve la lámpara.
+PUT http://localhost:8080/productos/6
+Content-Type: application/json
+
+{
+  "nombre": "Lámpara de escritorio",
+  "precio": 8000,
+  "stock": 3,
+  "categoria": { "id": 3 }
+}
+
+
+### 17. PUT restaurar el stock de la lámpara a 25 -> 200 OK
+PUT http://localhost:8080/productos/6
+Content-Type: application/json
+
+{
+  "nombre": "Lámpara de escritorio",
+  "precio": 8000,
+  "stock": 25,
+  "categoria": { "id": 3 }
+}
+
+
+### 18. GET buscar por nombre -> 200 OK
+GET http://localhost:8080/productos?nombre=cafe
+
+
+### 19. GET buscar por nombre en mayúsculas -> 200 OK
+GET http://localhost:8080/productos?nombre=CAFE
+
+
+### 20. GET rango de precios -> 200 OK
+GET http://localhost:8080/productos?min=5000&max=20000
+
+### 21. GET ordenado por precio -> 200 OK
+GET http://localhost:8080/productos?orden=precio
+
+
+### 22. GET con un orden no soportado -> 400 Bad Request
+GET http://localhost:8080/productos?orden=nombre
+
+### 23. GET por categoría -> 200 OK
+GET http://localhost:8080/productos/categoria/Ropa
+
+
+### 24. GET por una categoría sin productos -> 200 OK con []
+GET http://localhost:8080/productos/categoria/Zapatos
+
+### 25. GET productos de una categoría por id -> 200 OK
+GET http://localhost:8080/categorias/3/productos
+
+
+### 26. POST con un nombre que ya existe -> 409 Conflict
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{
+  "nombre": "Remera de algodón",
+  "precio": 12000,
+  "stock": 10,
+  "categoria": { "id": 2 }
+}
+
+
+### 27. POST con el mismo nombre en minúsculas -> 409 Conflict
+POST http://localhost:8080/productos
+Content-Type: application/json
+
+{
+  "nombre": "remera de algodón",
+  "precio": 12000,
+  "stock": 10,
+  "categoria": { "id": 2 }
+}
+
+### 28. GET valor del inventario -> 200 OK
+GET http://localhost:8080/productos/valor-inventario
+
+
+### 29. GET productos con el nombre de su categoría -> 200 OK
+GET http://localhost:8080/productos/con-categoria
